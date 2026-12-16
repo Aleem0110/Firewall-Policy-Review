@@ -1,0 +1,15 @@
+destination,zone
+Bastion,Internal
+Clock,Internal
+ERP,Internal
+Files,Internal
+GuestDNS,External
+MES,Internal
+Monitoring,Internal
+Payroll,Internal
+Portal,Internal
+Print,Internal
+Recorder,Internal
+Resolver,Internal
+Updates,External
+Web,External

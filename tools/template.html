@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Meridian • Firewall console</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f6;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#213244;--green:#087452;--dark:#172832;--line:#d9e1e5;--muted:#596e7a;--pale:#e8f5ef;--red:#b43931}
+[hidden]{display:none!important}button,input,select{font:inherit;line-height:1.35;color:inherit;border:1px solid #c3cfd5;background:#fff;border-radius:5px;padding:7px 11px;max-width:100%}
+input,select{min-width:0}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:550;white-space:nowrap;transition:.14s}
+button:hover:not(:disabled){background:#eef6f3;border-color:#6c9b8c;color:#055d43}
+button:disabled{opacity:.46;cursor:default}
+:focus-visible{outline:3px solid #48adcd;outline-offset:1px}
+svg{vertical-align:middle;flex-shrink:0}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover:not(:disabled){background:#005e41;color:white}
+.danger{color:var(--red)}button.danger:hover:not(:disabled){background:#fff1ed;color:#9a221e;border-color:#cc807b}
+h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:-.6px}h2{font-size:17px;letter-spacing:-.25px}h3{font-size:14px}
+p{color:#506573}small,.fine{font-size:12px;color:var(--muted)}.eyebrow{font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px;font-weight:bold;color:var(--muted)}
+header,.flex,.between,.cell,.actions,.device,nav button,.sidebottom,.titlebar{display:flex;align-items:center;gap:9px}
+header{height:55px;background:#106b52;color:white;position:sticky;top:0;z-index:7;box-shadow:0 1px 3px #17262e26;padding-right:18px}
+header button,.sidebottom button{background:transparent;border:0;color:inherit;padding:7px}
+header button:hover:not(:disabled),.sidebottom button:hover:not(:disabled){background:#ffffff25;color:white}
+#brand{width:218px;height:100%;display:flex;align-items:center;padding:0 19px;gap:10px;font-size:20px;font-weight:650;letter-spacing:-.6px;background:#095b46}
+.crumb{color:#d1eee4;font-size:13px}
+.toplabel{font-size:11px;padding:3px 8px;background:#054f40;border-radius:4px;letter-spacing:.65px;text-transform:uppercase;font-weight:600}
+.push{margin-left:auto}.avatar{flex-shrink:0;border-radius:50%;width:29px;height:29px;background:#f1fffa;color:#155f4d;display:grid;place-items:center;font-size:11px;font-weight:bold}
+aside{background:var(--dark);color:#dce5e8;position:fixed;top:55px;bottom:0;left:0;width:218px;display:flex;flex-direction:column;overflow:auto;z-index:6}
+.device{padding:19px 16px;border-bottom:1px solid #ffffff19;gap:11px}.device small{display:block;color:#a8c1c9;font-size:11px;margin-top:2px}
+.device .port{padding:7px;background:#28404c;border:1px solid #415762;border-radius:6px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#54ce9a;margin-right:4px}
+nav{padding:0 10px 12px}
+nav button{width:100%;color:#dce6e9;border:0;background:none;font-weight:450;justify-content:flex-start;font-size:13.5px;margin:3px 0;padding:10px;gap:11px}
+nav button:hover:not(:disabled){background:#2d424d;color:white}nav button.selected{background:#107e5c;color:white;font-weight:600}
+nav button span{margin-left:auto;font-size:11px;color:white;background:#ffffff1d;padding:2px 6px;border-radius:4px}
+nav h4{font-size:10px;color:#93aab5;letter-spacing:1px;margin:21px 10px 7px;text-transform:uppercase}
+.sidebottom{margin-top:auto;align-items:stretch;flex-direction:column;gap:5px;padding:12px 14px;border-top:1px solid #ffffff19;font-size:13px}.sidebottom button{justify-content:flex-start}
+.sidebottom small{color:#afc4cd;margin:2px 7px}
+main{margin-left:218px;padding:20px 23px;max-width:1920px}
+.between,.titlebar{justify-content:space-between}.between,.actions,.titlebar{flex-wrap:wrap}
+.titlebar{margin-bottom:16px}.titlebar p{font-size:13px;margin-top:2px}
+.card{background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px #0a263508;min-width:0;overflow:hidden}
+.pad{padding:17px}.head{padding:13px 16px;border-bottom:1px solid var(--line);min-height:51px}.head h2{font-size:15px}
+.sp{margin-top:15px}.space{margin-bottom:15px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,30%);gap:15px;align-items:start}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 16px}
+.steps button{padding:12px;white-space:normal;text-align:left;justify-content:flex-start;gap:10px;border-color:#d2dde2;border-radius:7px;min-width:0}
+.steps small{display:block;font-size:11.5px;font-weight:400;margin-top:3px}
+.num{font:600 12px monospace;background:#edf1f4;color:#45606f;display:inline-grid;place-items:center;min-width:31px;height:31px;border-radius:50%}
+.steps .current{border-color:#16815e;background:#f0faf5;box-shadow:inset 0 -2px #13835e;color:#075e42}
+.current .num,.done .num{background:#087452;color:white}
+.done small,.green{color:var(--green)}
+.tag{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;font-weight:600;border-radius:4px;padding:3px 7px;white-space:nowrap}
+.ok{background:#e0f4e9;color:#086743}.bad{background:#ffeae8;color:#aa332c}.warn{color:#895012;background:#fff0d7}.dim{background:#edf1f5;color:#506574}.blue{color:#215e95;background:#e6f1fd}
+.actions{gap:7px;font-size:13px}.actions button{min-height:33px}.tool{background:#fcfdfd;padding:10px 14px;border-bottom:1px solid var(--line)}
+.card p{font-size:13.5px;line-height:1.55}
+.scroll{overflow:auto;max-height:calc(100vh - 261px);min-height:64px}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;white-space:nowrap;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid #e4e9ec}
+th{background:#edf2f5;color:#4c616f;font-weight:600;font-size:12px;padding-top:9px;padding-bottom:9px;position:sticky;top:0;z-index:1}
+tr:last-child td{border-bottom:0}
+tr[data-id]{cursor:pointer}tr[data-id]:hover td{background:#ecf6ff}
+tr.sel td{background:#ebf8f2}tr.sel td:first-child{box-shadow:inset 3px 0 var(--green)}
+tr.off td{color:#778690;background:#f6f7f8}.cell{gap:6px}.cell svg{color:#728793}
+.mono,code{font:600 12.5px 'Consolas','Courier New',monospace;color:#225c88}
+.link{background:none;border:0;color:#176198;padding:2px;white-space:normal}
+.footer{font-size:12px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line);background:#fafbfc}
+.desc{padding:16px 17px}.desc h2{font-size:19px;margin:4px 0}.desc .actions{margin-top:14px}
+.note{border-radius:5px;background:#edf5fc;color:#285570;padding:11px 13px;font-size:13px;margin-top:11px;line-height:1.55}
+.result{display:flex;align-items:center;gap:14px;margin:0 0 17px}
+.ring{height:82px;width:82px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;background:conic-gradient(#189567 var(--pc),#e5eaef 0)}
+.ring b{display:grid;place-items:center;background:white;width:68px;height:68px;border-radius:50%;font-size:19px;letter-spacing:-.5px}
+.check{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #e5ebee;font-size:13px}
+.check:last-child{border-bottom:0}.check small{display:block;margin-top:2px;font-size:11.5px}.check>div{min-width:0;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.metric{padding:16px}.metric strong{display:block;font-size:29px;letter-spacing:-1px;margin:5px 0}
+.bar{background:#e5ecef;border-radius:3px;overflow:hidden;height:7px;margin:8px 0 14px}.bar div{height:100%;background:#198567}
+.group{background:#e3f0ee;color:#1c5f54;font-weight:bold}.group td{padding:7px 12px}
+label{display:flex;flex-direction:column;gap:6px;flex:1;min-width:120px;font-size:12px;color:#485c69;font-weight:600}
+label input,label select{width:100%;font-size:14px;color:#1c3544;font-weight:400}
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:#0f253a60;display:flex;justify-content:flex-end;z-index:14}
+.drawer{background:#fff;width:min(500px,100%);height:100%;overflow-y:auto;box-shadow:-3px 0 24px #001a3320}
+.drawer .duo{margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.drawer .head{position:sticky;top:0;background:#fff;z-index:1}
+.drawer .tool{border-top:1px solid var(--line);position:sticky;bottom:0;padding:14px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#102c35;color:white;box-shadow:0 3px 12px #0002;border-radius:6px;padding:13px 20px;z-index:40;max-width:94vw;font-size:13px;pointer-events:none}
+#menu{display:none}#content{min-width:0}
+.flex.wrap{flex-wrap:wrap} .stretch{width:100%}.right{text-align:right}.strip{border-top:1px solid #e0e8ec;padding:11px 16px;color:#516776;font-size:12px}
+.lookup{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:end;gap:12px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+@media(max-width:1230px){main{padding:16px}.steps button{padding:10px 8px;font-size:13px;gap:6px}.num{min-width:24px;height:24px}.layout{grid-template-columns:minmax(0,1fr) 289px}.pad{padding:13px}.compact td,.compact th{padding:9px 7px}.labspace .head{padding:10px}.actions{gap:5px}}
+@media(max-width:1090px){aside{display:none}aside.open{display:flex;box-shadow:0 0 0 100vw #0a1c2d39}main{margin:0}#menu{display:flex}#brand{width:auto;padding:0 12px;background:transparent}.crumb{display:none}.steps{display:flex;overflow-x:auto}.steps button{flex:1;min-width:149px}header{padding:0 12px}}
+@media(max-width:830px){.layout,.duo{grid-template-columns:1fr}.lookup,.cards{grid-template-columns:1fr 1fr}.wide{display:none}.scroll{max-height:480px}.toplabel{font-size:9px}.avatar{display:none}.layout .card{max-width:100%}main{padding:12px}h1{font-size:21px}.titlebar{margin-bottom:12px}.steps{margin-bottom:12px}header{gap:3px}#brand{font-size:17px;gap:6px}.drawer label{min-width:0}.drawer .duo{grid-template-columns:1fr}.scroll td,.scroll th{padding:9px 8px}#toast{width:max-content}.actions button{padding:7px 9px}.titlebar p{font-size:12px}.lookup label{min-width:0}input,select{max-width:100%}.metric{padding:12px}.metric strong{font-size:23px}}
+/* Spacing for older embedded Chromium views without flex-gap support. */
+.legacy header>*+*,.legacy .device>*+*,.legacy .result>*+*{margin-left:12px}
+.legacy header .push{margin-left:auto}
+.legacy .actions>*{margin:2px 5px 2px 0}
+.legacy button>svg:first-child,.legacy .tag>svg,.legacy .cell>svg,.legacy #brand>svg{margin-right:6px}
+.legacy .link>svg:last-child,.legacy #brand span{margin-left:6px}
+.legacy nav button>svg{margin-right:11px}
+.legacy .steps .num{margin-right:9px}
+.legacy .flex>*+*{margin-left:6px}
+.legacy .sidebottom button{margin-top:5px}
+.legacy .filters>*+*{margin-left:6px}
+@media(max-width:1090px){.legacy .steps button{margin-right:7px}.steps button{flex-shrink:0}}
+</style></head>
+<body>
+<header><button id="menu" aria-label="Menu" data-go="menu">☰</button><div id="brand"></div><span class="crumb" id="crumb"></span><span class="push toplabel">Offline simulator</span><button data-go="backup" id="backup"></button><span class="avatar">MA</span></header>
+<aside id="side"></aside>
+<main><div id="title"></div><div id="content"></div></main>
+<div hidden id="overlay" class="overlay"></div>
+<div hidden id="toast" role="status"></div>
+<input type="file" hidden id="import" accept="application/json,.json">
+<script>
+'use strict';
+const D=/*DATA*/;
+/*ENGINE*/
+const M=createModel(D);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const icons={
+shield:'M12 2 3 6v6q1 6 9 10 8-4 9-10V6z M8 12l3 3 5-6',
+box:'M3 5h18v6H3z M3 14h18v5H3z M6 8h1 M6 16.5h1 M16 8h2 M16 16.5h2',
+grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+policy:'M3 3h18v18H3z M3 9h18 M3 15h18 M9 9v12',
+labs:'M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8',
+search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',
+log:'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h4',
+history:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
+undo:'M9 5l-6 6 6 6 M4 11h10q7 0 7 8',
+redo:'M15 5l6 6-6 6 M20 11H10q-7 0-7 8',
+download:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',
+upload:'M12 16V3 M7 8l5-5 5 5 M4 16v5h16v-5',
+address:'M3 3h18v13H3z M12 16v5 M7 21h10',
+net:'M9 2h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z M12 7v5 M5 16v-4h14v4',
+check:'M4 12l5 5L20 6',cross:'M6 6l12 12M18 6 6 18',plus:'M12 4v16M4 12h16',
+edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
+trash:'M4 6h16M6 6l1 15h10l1-15M10 10v7m4-7v7M9 6V3h6v3',
+up:'M5 14l7-7 7 7',down:'M5 10l7 7 7-7',right:'M5 12h14m-6-6 6 6-6 6',
+warning:'M12 3 2 21h20z M12 9v5 M12 17v.1',
+save:'M5 4h12l3 3v13H4V4z M8 4v5h8V4 M8 20v-6h8v6',
+power:'M12 2v10 M6 5a9 9 0 1 0 12 0'
+};
+const icon=(name,n=16)=>name?'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[name]+'"/></svg>':'';
+const btn=(go,label,ic='',cl='',disabled=false)=>'<button type="button" class="'+cl+'" data-go="'+esc(go)+'" '+(disabled?'disabled':'')+'>'+icon(ic)+esc(label)+'</button>';
+const tag=(v,cl='dim',ic='')=>'<span class="tag '+cl+'">'+icon(ic,13)+esc(v)+'</span>';
+const action=r=>tag(r.action==='ALLOW'?'ACCEPT':'DENY',r.action==='ALLOW'?'ok':'bad',r.action==='ALLOW'?'check':'cross');
+const opts=(arr,v)=>arr.map(i=>'<option '+(v===i?'selected ':'')+'value="'+esc(i)+'">'+esc(i==='*'?'ALL':i)+'</option>').join('');
+const select=(id,arr,v,label)=>'<select id="'+id+'" aria-label="'+label+'">'+opts(arr,v)+'</select>';
+const field=(id,arr,v,label)=>'<label>'+label+select(id,arr,v,label)+'</label>';
+const card=(name,body,extra='')=>'<section class="card"><div class="head between"><h2>'+name+'</h2>'+extra+'</div>'+body+'</section>';
+const table=(head,body,cls='')=>'<div class="scroll"><table class="'+cls+'"><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+const td=(...items)=>items.map(v=>'<td>'+v+'</td>').join('');
+const empty=n=>'<tr><td colspan="'+n+'" class="empty">No matching records</td></tr>';
+const clock=()=>new Date().toLocaleString('en-GB',{hour12:false});
+const pages={home:'Dashboard',labs:'Practice Labs',policy:'Firewall Policy',addresses:'Address Objects',services:'Services',lookup:'Policy Lookup',audit:'Policy Review',traffic:'Forward Traffic',history:'Change History'};
+const key='meridian.fw.lab.v3';
+let rules=M.base.slice(),audit,progress,undo=[],redo=[],events=[],traffic=[],lab=0,view='labs',selected='',term='',filter='All policies',pair=false,saved=true,timer,flow=M.labs[0].checks[0],lookupMsg='',checkHint=false;
+function notify(s){clearTimeout(timer);$('toast').textContent=s;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3200)}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({rules,lab,events,traffic,undo:undo.slice(-12),redo:redo.slice(-12)}));saved=true}
+ catch(err){saved=false}
+}
+function load(){
+ try{
+ const state=JSON.parse(localStorage.getItem(key));if(!state)return;
+ const valid=M.validate(state.rules);
+ for(const stack of [state.undo,state.redo])for(const item of stack)M.validate(item.rules);
+ rules=valid;lab=Number.isInteger(state.lab)&&M.labs[state.lab]?state.lab:0;
+ events=state.events;traffic=state.traffic;undo=state.undo;redo=state.redo
+ }catch(err){saved=false}
+}
+function refresh(){audit=M.review(rules);progress=M.labs.map((l,i)=>M.progress(audit,i))}
+function record(text){events.unshift({time:clock(),text,total:rules.length,exceptions:audit.issues.length});events=events.slice(0,150);save()}
+function change(next,reason){
+ const clean=M.validate(next);
+ if(JSON.stringify(clean)===JSON.stringify(rules)){notify('No policy changes.');return}
+ const was=progress[lab].done;
+ undo.push({rules,reason});undo=undo.slice(-25);redo=[];rules=clean;refresh();record(reason);render();
+ notify(!was&&progress[lab].done&&view==='labs'?'Lab passed • Changes applied to Firewall Policy':reason)
+}
+function reverse(back){
+ const src=back?undo:redo,dst=back?redo:undo;if(!src.length)return;
+ const op=src.pop();dst.push({rules,reason:op.reason});rules=M.validate(op.rules);refresh();
+ const s=(back?'Undo • ':'Redo • ')+op.reason;record(s);render();notify(s)
+}
+const completed=()=>progress.filter(p=>p.done).length;
+function side(){
+ const group=(name,arr)=>'<h4>'+name+'</h4>'+arr.map(([k,ic,badge])=>'<button data-go="nav:'+k+'" class="'+(view===k?'selected':'')+'">'+icon(ic,17)+pages[k]+(badge!==undefined?'<span>'+badge+'</span>':'')+'</button>').join('');
+ $('side').innerHTML='<div class="device"><div class="port">'+icon('box',21)+'</div><div><b>MW-FW-01</b><small><i class="dot"></i> Virtual appliance</small></div></div><nav>'+
+ group('Workspace',[['home','grid'],['labs','labs',completed()+'/5']])+
+ group('Policy &amp; Objects',[['policy','policy',rules.length],['addresses','net'],['services','box'],['lookup','search']])+
+ group('Log &amp; Report',[['audit','shield'],['traffic','log',traffic.length],['history','history']])+
+ '</nav><div class="sidebottom">'+btn('import','Restore backup','upload')+btn('reset','Reset configuration','undo')+'<small>'+ (saved?'Saved in this browser':'Session only • Export backup')+'</small></div>'
+}
+function render(){
+ if(selected&&!audit.stats[selected])selected='';
+ side();$('crumb').textContent='Meridian Works   /   '+pages[view];
+ $('title').innerHTML='<div class="titlebar"><div><h1>'+pages[view]+'</h1><p>'+({labs:'Practice on the active policy set. Changes apply immediately across this console.',policy:'Top to bottom · First match wins · Unmatched traffic is denied.',home:'Current configuration · Three sites and two remote access profiles.',lookup:'Trace a new connection against your current policies.',traffic:'Only generated test sessions with logging enabled appear here.',history:'Local configuration changes · Latest 150 entries.',audit:'Current model compared with 102 approved connections.',addresses:'Synthetic objects used for the 2,800 decision tests.',services:'Service objects in this training environment.'})[view]+'</p></div><div class="actions">'+tag(completed()+'/5 labs passed',completed()===5?'ok':'blue')+btn('undo','Undo','undo','',!undo.length)+btn('redo','Redo','redo','',!redo.length)+'</div></div>';
+ $('content').innerHTML=({labs:labPage,policy:policyPage,home:home,lookup:lookup,traffic:logs,history:logs,audit:review,addresses:objects,services:objects})[view]();
+ if(view==='policy')drawPolicies();if(view==='labs'){const current=document.querySelector('.steps .current');if(current)current.parentNode.scrollLeft=current.offsetLeft-current.parentNode.offsetLeft-10}
+}
+function go(k){view=k;selected='';$('side').classList.remove('open');render();window.scrollTo(0,0)}
+function step(i){lab=i;checkHint=false;save();go('labs');const el=document.querySelector('.steps .current');if(el)el.parentNode.scrollLeft=el.offsetLeft-el.parentNode.offsetLeft-10}
+function cell(v,ic='address'){return '<span class="cell">'+icon(ic,14)+esc(v==='*'?'ALL':v)+'</span>'}
+function ruleRow(r,mini=false){
+ const st=audit.stats[r.id];
+ const cells=[st.seq,btn('edit:'+r.id,r.id,'','link mono'),cell(r.source),cell(r.destination,r.destination[0]==='@'?'net':'box'),esc(r.service==='*'?'ALL':r.service),action(r),r.logging==='On'?tag('All','ok'):tag('Off','warn')];
+ if(!mini){cells.splice(2,0,esc(r.label));cells.push(r.enabled?tag('Enabled','ok'):tag('Disabled'),st.wins,st.extra?tag(st.extra,'bad'):'0',esc(r.review_by))}
+ else if(!r.enabled)cells[1]+=tag('Off');
+ return '<tr data-id="'+r.id+'" class="'+(r.id===selected?'sel ':'')+(r.enabled?'':'off')+'">'+td(...cells)+'</tr>'
+}
+const headers=['Seq','ID','Source','Destination','Service','Action','Log'];
+function labPage(){
+ const a=M.labs[lab],p=progress[lab],n=p.pass,percent=Math.floor(n*100/p.total);
+ const next=M.recommended[lab].find(id=>id==='P112'?rules.some(r=>r.id===id&&r.logging==='Off'):!!audit.stats[id]);
+ const steps=M.labs.map((l,i)=>'<button data-go="lab:'+i+'" class="'+(i===lab?'current ':'')+(progress[i].done?'done':'')+'"><span class="num">'+(progress[i].done?icon('check',17):'0'+(i+1))+'</span><span>'+l.title+'<small>'+(progress[i].done?'Passed':progress[i].pass+' / '+progress[i].total+' checks')+'</small></span></button>').join('');
+ const group=rules.filter(r=>a.sources.includes(r.source));
+ const relevant=group.filter(r=>a.ids.includes(r.id)||audit.stats[r.id].extra||!M.base.some(b=>b.id===r.id)||a.checks.some(f=>M.matches(r,f)));
+ const rows=(group.length<=9?group:relevant).map(r=>ruleRow(r,true)).join('');
+ const checks=a.checks.map((f,i)=>{
+ const x=audit.get(f),w=x.winner;
+ return '<div class="check"><div><button class="link" data-go="test:'+i+'">'+esc(f[1]+' / '+f[2])+' '+icon('right',13)+'</button><small>'+esc(f[0])+' · '+w.id+(w.logging==='Off'?' · Log off':'')+'</small></div>'+tag(w.action==='ALLOW'?'ACCEPT':'DENY',x.ok?'ok':'bad',x.ok?'check':'cross')+'</div>'}).join('');
+ const top='<div class="card desc"><div class="between"><div class="eyebrow green">Lab 0'+(lab+1)+' &nbsp; / &nbsp; '+a.type+'</div>'+tag(p.done?'Verified':'In progress',p.done?'ok':'blue')+'</div><h2>'+a.title+'</h2><p>'+a.goal+'</p><div class="actions">'+
+ (p.done?btn(lab===4?'nav:home':'lab:'+(lab+1),lab===4?'View dashboard':'Next lab','right','primary'):
+ (next?btn('fix:'+next,next==='P112'?'Enable logging on P112':'Remove '+next,next==='P112'?'log':'trash','primary'):'')+
+ (lab===0&&audit.stats.P001&&audit.stats.P002&&audit.stats.P001.seq<audit.stats.P002.seq?btn('reorder','Move P002 above P001','up'):'')+
+ btn('hint',checkHint?'Hide hint':'Show hint','search'))+
+ btn('restoreLab','Reset lab','undo')+'</div>'+
+ (checkHint?'<div class="note">'+a.why+'</div>':'')+
+ (p.done?'<div class="note" style="background:#e6f6ee;color:#076444">All checks passed. The active policy table includes your changes.</div>':
+ (!p.anchor||!p.hygiene)&&!p.fail?'<div class="note">'+a.guard+' Check disabled, duplicate or shadowed rules in the policy table.</div>':
+ lab===0&&p.fail===10&&audit.get(a.checks[0]).winner.id==='P002'?'<div class="note">Payroll is blocked. Ten other internal destinations are still accessible through P001.</div>':'')+'</div>';
+ const list=card('Active policies',table(headers,rows||empty(7),'compact')+'<div class="footer between"><span>Case selection · Click an ID to edit</span>'+btn('scope','View in Firewall Policy','right','link')+'</div>',tag(group.length+' in scope'));
+ const first=a.checks[0],old=M.original.get(first).winner,newer=audit.get(first).winner;
+ const compare=card('Decision comparison','<div class="pad"><div class="between">'+[old,newer].map((r,i)=>'<div><small>'+(i?'Active':'Original')+'</small><div class="flex"><b class="mono">'+r.id+'</b>'+action(r)+'<small>Log '+r.logging+'</small></div></div>').join(icon('right'))+'</div></div>',btn('test:0',first.join(' → '),'','link'));
+ const status='<div class="card pad"><div class="result"><div class="ring" style="--pc:'+percent+'%"><b>'+percent+'%</b></div><div><h2>'+n+' / '+p.total+'</h2><p>Flow checks passed</p><small>'+p.fail+' remaining</small></div></div><div class="eyebrow">Connection tests</div>'+checks+
+ '<div class="check"><span>Policy structure</span>'+tag(p.anchor&&p.hygiene?'Pass':'Review',p.anchor&&p.hygiene?'ok':'warn')+'</div><p class="sp"><small>Green means the decision matches the business requirement. Click a test for the full trace.</small></p></div>';
+ return '<div class="steps">'+steps+'</div><div class="layout labspace"><div style="min-width:0">'+top+'<div class="sp">'+list+'</div><div class="sp">'+compare+'</div></div>'+status+'</div>'
+}
+const conditions=['All policies','Current lab','Enabled','Disabled','Zero wins','Excess access','Logging off','Duplicate','Overdue'];
+function policyPage(){
+ return '<div class="card"><div class="tool between"><div class="actions">'+btn('create','Create New','plus','primary')+btn('edit','Edit','edit','',!selected)+btn('remove','Delete','trash','danger',!selected)+btn('up','Move up','up','',!selected)+btn('down','Move down','down','',!selected)+'</div>'+btn('nav:lookup','Policy Lookup','search')+'</div>'+
+ '<div class="tool actions"><input id="filtertext" aria-label="Search policies" style="flex:1;min-width:150px" placeholder="Search by ID, name, address or service" value="'+esc(term)+'">'+select('condition',conditions,filter,'Filter')+select('grouping',['By Sequence','Interface Pair View'],pair?'Interface Pair View':'By Sequence','View')+btn('clear','Clear')+'</div><div id="policytable"></div></div>'
+}
+function drawPolicies(){
+ const rows=rules.filter(r=>{
+ const s=audit.stats[r.id];
+ return [true,M.labs[lab].sources.includes(r.source),r.enabled,!r.enabled,r.enabled&&!s.wins,s.extra,r.logging==='Off',s.duplicate,s.overdue][conditions.indexOf(filter)]&&[r.id,r.label,r.source,r.destination,r.service,r.action].join(' ').toLowerCase().includes(term.toLowerCase().trim())
+ });
+ const groups=new Map();
+ for(const r of rows){
+ const from=r.source.split('-')[0],dest=r.destination==='*'?'Any':(D.zones[r.destination]||r.destination.slice(1));
+ const k=from+' → '+(dest==='Internal'?'LAN':dest==='External'?'WAN':dest);
+ if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)
+ }
+ const body=pair?[...groups].map(([k,g])=>'<tr class="group"><td colspan="12">'+esc(k)+' &nbsp; · &nbsp; '+g.length+'</td></tr>'+g.map(r=>ruleRow(r)).join('')).join(''):rows.map(r=>ruleRow(r)).join('');
+ $('policytable').innerHTML=table(['Seq','ID','Name','Source','Destination','Service','Action','Log','Status','Wins','Excess','Review by'],(body||empty(12))+'<tr class="group"><td colspan="12">Implicit deny &nbsp; · &nbsp; All unmatched traffic &nbsp; / &nbsp; Log N/A</td></tr>')+'<div class="footer between"><span>'+rows.length+' of '+rules.length+' policies · Wins are modeled combinations, not session counts.</span><span>'+(pair?'Interface pairs inferred from site and target zone. ':'')+'Moves use global sequence.</span></div>'
+}
+function home(){
+ const metrics=[['Active rules',rules.filter(r=>r.enabled).length,rules.length+' total policies'],['Excess permits',audit.extra,'Baseline • 162'],['Blocked requirements',audit.missing,'Out of 102 approved'],['Unlogged permits',audit.logging,'Modeled connections']];
+ const main='<div class="cards">'+metrics.map(([k,v,d],i)=>'<div class="card metric"><div class="between"><span class="eyebrow">'+k+'</span>'+icon(['policy','warning','shield','log'][i],18)+'</div><strong class="'+(i&&v?'danger':'green')+'">'+v+'</strong><small>'+d+'</small></div>').join('')+'</div>';
+ const labs=M.labs.map((l,i)=>'<div class="between">'+btn('lab:'+i,l.title,'','link')+tag(progress[i].done?'Passed':progress[i].pass+' / '+progress[i].total,progress[i].done?'ok':'dim')+'</div><div class="bar"><div style="width:'+100*progress[i].pass/progress[i].total+'%"></div></div>').join('');
+ const gaps=rules.filter(r=>audit.stats[r.id].extra).sort((a,b)=>audit.stats[b.id].extra-audit.stats[a.id].extra);
+ const graph=gaps.slice(0,7).map(r=>'<div class="between">'+btn('edit:'+r.id,r.id+' · '+r.source,'','link')+'<b>'+audit.stats[r.id].extra+'</b></div><div class="bar"><div style="background:#c37139;width:'+100*audit.stats[r.id].extra/audit.extra+'%"></div></div>').join('');
+ return main+'<div class="duo sp">'+card('Practice progress','<div class="pad">'+labs+'</div>',tag(completed()+' / 5','ok'))+card('Excess access by rule','<div class="pad">'+(graph||'<div class="empty">No excess permits</div>')+'</div>',btn('nav:audit','Review','right','link'))+'</div><div class="sp">'+card('Configuration summary','<div class="pad"><p>20 source profiles × 14 destinations × 10 services. '+(D.count-audit.issues.length)+' of 2,800 checks pass. '+audit.zero+' enabled rules never win. The model covers named connections only.</p></div>',btn('all','Open policies','policy','link'))+'</div>'
+}
+function review(){
+ const list=rules.map(r=>{
+ const st=audit.stats[r.id],items=[];
+ if(st.extra)items.push(st.extra+' excess permits');
+ if(st.missing)items.push(st.missing+' blocked requirements');
+ if(st.duplicate)items.push('Duplicate of '+st.duplicate);
+ else if(!st.wins)items.push('Fully shadowed');
+ if(st.overdue)items.push('Review overdue');
+ if(r.logging==='Off'&&r.action==='ALLOW')items.push('Logging off');
+ return r.enabled&&items.length?'<tr>'+td(btn('edit:'+r.id,r.id,'','link'),esc(r.label),esc(r.source),items.join(' · '),st.wins)+'</tr>':''
+ }).join('');
+ const problems=audit.issues.map(x=>'<tr>'+td(...x.flow,action(x.winner),esc(x.winner.id),x.winner.logging,x.expected,btn('trace:'+x.flow.join('|'),'Trace','right','link'))+'</tr>').join('');
+ return card('Active policy findings',table(['Rule','Name','Source','Observation','Wins'],list||empty(5)),btn('original','Original 10 findings','log','link'))+'<div class="sp">'+card('Failed connection checks',table(['Source','Destination','Service','Result','Rule','Log','Expected',''],problems||empty(8)),tag(audit.issues.length+' / 2,800',audit.issues.length?'warn':'ok'))+'</div>'
+}
+function objects(){
+ const service=view==='services';
+ const body=(service?D.ports.map(p=>[p.service,p.transport,p.port,rules.filter(r=>r.service===p.service).length]):
+ D.sources.map(s=>[s,'Source',s.split('-')[0],rules.filter(r=>r.source===s).length]).concat(M.ds.concat(['@Internal','@External']).map(d=>[d,'Destination',D.zones[d]||'Group',rules.filter(r=>r.destination===d).length]))).map(row=>'<tr>'+td(btn('search:'+row[0],row[0],'','link'),...row.slice(1))+'</tr>').join('');
+ return card('Object directory',table(service?['Service','Protocol','Port','Direct references']:['Object','Type','Zone','Direct references'],body)+'<div class="footer">Counts exclude wildcard inheritance. Select a name to search active policies.</div>')
+}
+function lookup(){
+ const x=audit.get(flow),w=x.winner,old=M.original.get(flow).winner;
+ const matches=rules.filter(r=>M.matches(r,flow));
+ const form='<div class="card pad lookup">'+field('source',D.sources,flow[0],'Source')+field('target',M.ds,flow[1],'Destination')+field('svc',D.services,flow[2],'Service')+btn('send','Generate traffic','right','primary')+'</div>';
+ const compare=[old,w].map((r,i)=>card(i?'Active configuration':'Original baseline','<div class="pad"><div class="flex wrap">'+action(r)+'<b class="mono">'+r.id+'</b>'+esc(r.label)+' · Logging '+r.logging+'</div></div>',i?tag(x.ok?'Pass':'Review',x.ok?'ok':'warn'):'')).join('');
+ const trace=matches.map((r,i)=>'<tr>'+td(audit.stats[r.id].seq,btn('edit:'+r.id,r.id,'','link'),esc(r.destination),esc(r.service),action(r),tag(i?'Skipped':'First match',i?'dim':'blue'))+'</tr>').join('');
+ return form+(lookupMsg?'<div class="note">'+esc(lookupMsg)+' '+btn('nav:traffic','Forward Traffic','right','link')+'</div>':'')+'<div class="duo sp">'+compare+'</div><div class="sp">'+card('Decision trace',table(['Sequence','ID','Target','Service','Action','Evaluation'],trace||'<tr><td colspan="6">No policy matches. Implicit deny applies.</td></tr>')+'<div class="footer">Only the first matching enabled policy takes effect. Generate traffic creates a simulated event only when logging is on. No packets leave your PC.</div>',tag('Expected '+x.expected,'blue'))+'</div>'
+}
+function logs(){
+ const t=view==='traffic',heads=t?['Time','Source','Destination','Service','Rule','Action']:['Time','Change','Rules','Failed checks'];
+ const rows=(t?traffic:events).map(r=>'<tr>'+(t?td(esc(r.time),...r.flow.map(esc),esc(r.id),action(r)):td(esc(r.time),esc(r.text),esc(r.total),esc(r.exceptions)))+'</tr>').join('');
+ return card(t?'Simulated sessions':'Configuration journal',table(heads,rows||empty(heads.length)),t?btn('nav:lookup','Policy Lookup','search','link'):btn('all','View policies','policy','link'))
+}
+function drawer(title,html){
+ $('overlay').innerHTML='<section class="drawer" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="between head"><h2>'+esc(title)+'</h2>'+btn('close','Close','cross')+'</div>'+html+'</section>';
+ $('overlay').hidden=false;
+ $('overlay').querySelector('button').focus()
+}
+function closeDrawer(){$('overlay').hidden=true;$('overlay').innerHTML=''}
+function confirmAction(title,msg,cmd,label){
+ drawer(title,'<div class="pad"><p>'+esc(msg)+'</p><div class="actions sp">'+btn(cmd,label,'','primary')+btn('close','Cancel')+'</div></div>')
+}
+let editing=null;
+function editor(id){
+ const current=rules.find(r=>r.id===id);
+ if(!current&&rules.length>=300){notify('Policy limit reached');return}
+ const r=current||{id:'P'+(1+Math.max(999,...rules.map(x=>+x.id.slice(1)))),label:'New policy',source:flow[0],destination:flow[1],service:flow[2],action:'DENY',logging:'On',enabled:true,review_by:'-'};
+ editing=r;
+ const seq=current?audit.stats[id].seq:rules.length+1;
+ drawer((current?'Edit policy · ':'Create policy · ')+r.id,'<form id="editor"><div class="pad"><label>Policy name<input id="name" maxlength="64" required value="'+esc(r.label)+'"></label>'+
+ '<div class="duo">'+field('from',D.sources,r.source,'Source')+field('to',M.targets,r.destination,'Destination')+field('service',M.services,r.service,'Service')+field('act',['ALLOW','DENY'],r.action,'Action')+field('logging',['On','Off'],r.logging,'Log traffic')+field('enabled',['Enabled','Disabled'],r.enabled?'Enabled':'Disabled','Status')+
+ '<label>Sequence<input type="number" id="seq" required min="1" max="'+(rules.length+(current?0:1))+'" value="'+seq+'"></label><label>Review by<input id="due" type="date" value="'+(r.review_by==='-'?'':r.review_by)+'"></label></div>'+
+ '<div class="note">ALLOW is shown as ACCEPT in the table. Sequence 1 is evaluated first. Review dates flag overdue access without disabling it.</div><div id="impact" class="sp"></div></div><div class="tool actions"><button class="primary" type="submit">Apply changes</button>'+btn('close','Cancel')+(current?btn('remove:'+r.id,'Delete','trash','danger push'):'')+'</div></form>');
+ $('editor').oninput=preview;
+ $('editor').onsubmit=ev=>{ev.preventDefault();try{const next=draft();closeDrawer();change(next,(current?'Edited ':'Created ')+r.id+' · '+next.find(t=>t.id===r.id).label)}catch(err){notify(err.message)}};
+ preview()
+}
+function draft(){
+ const r={id:editing.id,label:$('name').value.trim(),source:$('from').value,destination:$('to').value,service:$('service').value,action:$('act').value,logging:$('logging').value,enabled:$('enabled').value==='Enabled',review_by:$('due').value||'-'};
+ const next=rules.filter(x=>x.id!==r.id);next.splice(+$('seq').value-1,0,r);return M.validate(next)
+}
+function preview(){
+ try{
+ const a=M.review(draft());
+ $('impact').innerHTML='<h3>Impact preview</h3><div class="check">Excess permits <b>'+audit.extra+' → '+a.extra+'</b></div><div class="check">Required connections blocked <b>'+audit.missing+' → '+a.missing+'</b></div><div class="check">Permits without logs <b>'+audit.logging+' → '+a.logging+'</b></div><div class="check">Labs passed <b>'+completed()+' → '+M.labs.filter((l,i)=>M.progress(a,i).done).length+'</b></div>'
+ }catch(err){$('impact').textContent='Complete the fields to preview the change.'}
+}
+function restoreCase(){
+ const involved=M.labs[lab].sources;
+ const ids=new Set(M.base.filter(r=>involved.includes(r.source)).map(r=>r.id));
+ const next=rules.filter(r=>!ids.has(r.id)&&!involved.includes(r.source));
+ M.base.forEach((r,i)=>{
+  if(!ids.has(r.id))return;
+  const pos=next.findIndex(x=>M.original.stats[x.id]&&M.original.stats[x.id].seq>i+1);
+  next.splice(pos<0?next.length:pos,0,r)
+ });
+ change(next,'Reset lab · '+M.labs[lab].title)
+}
+function searchPolicies(q='',mode='All policies'){
+ term=q;filter=mode;pair=false;go('policy')
+}
+function traceFlow(f){flow=f.slice();lookupMsg='';go('lookup')}
+function run(cmd){
+ const [k,arg]=cmd.split(':'),id=arg||selected;
+ switch(k){
+ case 'nav':if(arg==='policy')searchPolicies();else{lookupMsg='';go(arg)}break;
+ case 'menu':$('side').classList.toggle('open');break;
+ case 'lab':step(+arg);break;
+ case 'backup':{
+ drawer('Back up active policies','<div class="pad"><p>Save a JSON copy of the '+rules.length+' current rules. If your browser blocks downloads, select the text below and copy it into a plain text file.</p><div class="actions pad">'+btn('downloadJson','Download JSON','download','primary')+btn('selectJson','Select text')+'</div><label>Policy JSON<textarea readonly id="policyText" rows="15" spellcheck="false" style="width:100%;resize:vertical"></textarea></label><p class="sp">Use Restore backup to load the file or paste this text. Lab simulator only.</p></div>');
+ $('policyText').value=backupText();break}
+ case 'selectJson':$('policyText').focus();$('policyText').select();notify('Press Ctrl+C or use Copy.');break;
+ case 'downloadJson':{
+ const a=document.createElement('a');
+ const url=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}));
+ a.href=url;a.download='Meridian-Policies.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);break}
+ case 'restoreBackup':closeDrawer();change(pending,'Restored policy backup');pending=null;break;
+ case 'import':drawer('Restore policies','<div class="pad">'+btn('chooseFile','Choose JSON file','upload')+'<label class="sp">Or paste your backup here<textarea id="restoreText" rows="12" style="width:100%"></textarea></label><div class="sp">'+btn('pasteJson','Review backup','','primary')+'</div></div>');break;
+ case 'chooseFile':$('import').click();break;
+ case 'pasteJson':restoreTextData($('restoreText').value);break;
+ case 'reset':confirmAction('Reset all policies?','Return all five cases to the original 111 policies. The history and simulated logs remain available.','doreset','Reset all');break;
+ case 'doreset':closeDrawer();change(M.base,'Reset to original baseline');break;
+ case 'undo':reverse(true);break;
+ case 'redo':reverse(false);break;
+ case 'hint':checkHint=!checkHint;render();break;
+ case 'fix':change(M.fix(rules,arg),arg==='P112'?'Enabled logging on P112':'Removed '+arg);break;
+ case 'reorder':change(M.move(rules,'P002',audit.stats.P001.seq-1),'Moved P002 before P001');break;
+ case 'restoreLab':confirmAction('Reset this lab?','Restore original rules for '+M.labs[lab].sources.join(', ')+'. This also replaces custom policies in that scope.','restoreNow','Reset lab');break;
+ case 'restoreNow':closeDrawer();restoreCase();break;
+ case 'edit':editor(id);break;
+ case 'create':editor();break;
+ case 'remove':confirmAction('Delete '+id+'?','The change affects the active simulation, including all practice checks. You can undo it.','delete:'+id,'Delete policy');break;
+ case 'delete':closeDrawer();selected='';change(rules.filter(r=>r.id!==id),'Deleted '+id);break;
+ case 'up':case 'down':{
+ const n=audit.stats[id].seq+(k==='up'?-2:0);
+ change(M.move(rules,id,n),'Moved '+id+' '+k);break}
+ case 'test':traceFlow(M.labs[lab].checks[+arg]);break;
+ case 'trace':traceFlow(arg.split('|'));break;
+ case 'all':case 'clear':searchPolicies();break;
+ case 'search':searchPolicies(arg);break;
+ case 'scope':searchPolicies('','Current lab');break;
+ case 'send':{
+ const w=audit.get(flow).winner;
+ if(w.logging==='On'){
+ traffic.unshift({time:clock(),flow:flow.slice(),id:w.id,action:w.action});
+ traffic=traffic.slice(0,150);save();lookupMsg='Simulated session recorded under '+w.id+'.'
+ }else lookupMsg='No traffic entry. '+w.id+' does not log this decision.';
+ render();break}
+ case 'close':closeDrawer();break;
+ case 'original':drawer('Original findings','<div class="pad">'+D.issues.map(r=>'<div class="space"><b>'+esc(r.rule+' · '+r.title)+'</b><p>'+esc(r.evidence)+'</p><p class="green">'+esc(r.change)+'</p></div>').join('')+'</div>');break;
+ }
+}
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('[data-go]'),row=ev.target.closest('[data-id]');
+ if(ev.target===$('overlay')){closeDrawer();return}
+ if(!$('side').contains(ev.target)&&!ev.target.closest('#menu'))$('side').classList.remove('open');
+ if(el&&!el.disabled)run(el.dataset.go);
+ else if(row){
+ const id=row.dataset.id;
+ if(view==='labs'||selected===id)editor(id);
+ else{const panel=$('policytable').querySelector('.scroll'),y=panel.scrollTop,x=panel.scrollLeft;selected=id;render();const p=$('policytable').querySelector('.scroll');p.scrollTop=y;p.scrollLeft=x}
+ }
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){closeDrawer();$('side').classList.remove('open')}});
+document.addEventListener('input',ev=>{
+ if(ev.target.id==='filtertext'){term=ev.target.value;clearSelection();drawPolicies()}
+});
+function clearSelection(){
+ selected='';
+ for(const name of ['edit','remove','up','down']){const el=document.querySelector('[data-go="'+name+'"]');if(el)el.disabled=true}
+}
+document.addEventListener('change',ev=>{
+ if(ev.target.id==='condition'){filter=ev.target.value;clearSelection();drawPolicies()}
+ if(ev.target.id==='grouping'){pair=!!ev.target.selectedIndex;clearSelection();drawPolicies()}
+ if(['source','target','svc'].includes(ev.target.id)){flow=['source','target','svc'].map(id=>$(id).value);lookupMsg='';render()}
+});
+function backupText(){return JSON.stringify({format:'Meridian-Lab-3',rules},null,2)}
+let pending;
+$('import').onchange=async ev=>{
+ const file=ev.target.files[0];if(!file)return;
+ ev.target.value='';
+ try{
+ if(file.size>300000)throw Error();
+ restoreTextData(await file.text())
+ }catch(err){notify('Cannot open backup file. Try pasting its contents.')}
+};
+function restoreTextData(text){
+ try{
+ if(text.length>300000)throw Error();
+ const data=JSON.parse(text);if(data.format!=='Meridian-Lab-3')throw Error();
+ pending=M.validate(data.rules);
+ confirmAction('Restore '+pending.length+' policies?','This replaces the active simulation with your saved policy set. Only policies are imported.','restoreBackup','Restore')
+ }catch(err){notify('Invalid backup. Choose a Meridian policy JSON export.')}
+};
+$('brand').innerHTML=icon('shield',26)+'Meridian <span style="font-size:11px;letter-spacing:1px;color:#a0e7cc">NGFW</span>';
+$('backup').innerHTML=icon('download')+'<span class="wide">Backup</span>';
+$('backup').title='Download policy backup';
+const gapTest=document.createElement('div');
+gapTest.style.cssText='display:flex;flex-direction:column;row-gap:2px';
+gapTest.append(document.createElement('div'),document.createElement('div'));document.body.appendChild(gapTest);
+if(gapTest.scrollHeight!==2)document.body.classList.add('legacy');
+gapTest.remove();
+load();refresh();save();render();
+</script></body></html>

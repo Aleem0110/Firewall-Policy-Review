@@ -1,7 +1,7 @@
 # Meridian NGFW · Five firewall decisions
 
 **Lab participant** · Mohammed Aleem Hasan  
-**Exercise** · Five guided scenarios completed in the Meridian browser simulator.
+**Session result** · [5/5 labs passed · View the completed session](../assets/Labs-Completed.png)
 
 The examples below reproduce the reference changes using the [baseline](../inputs/baseline.csv), [candidate](../inputs/candidate.csv) and [test matrix](../evidence/flow-tests.csv). The reference candidate is generated independently of any browser session.
 
@@ -36,6 +36,8 @@ Remove the external camera exception P004, the office exception P005 and the old
 The P007 review date flags the grant for review. The date by itself does not block access in this simulator. P008 grants every modeled service to ERP, while P195 grants the required HTTPS path. P901 repeats P101 exactly.
 
 **Check.** After cleanup, payroll access for AMD-Office is denied and JPR-Production ERP HTTPS hits P195. Removing P901 leaves UDR-Office DNS on P101. That last change is detectable in the rule list even when every traffic result stays the same.
+
+The [Lab 5 screenshot](../assets/Labs-Completed.png) shows 420/420 flow checks passed and 103 active policies. For AMD-Office → Payroll → HTTPS, the original P007 permit changed to an implicit deny. The connection tests also show ERP HTTPS allowed by P195 and DNS allowed by P101.
 
 ## Reconciliation
 

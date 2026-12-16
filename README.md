@@ -13,9 +13,13 @@ The revised policy removed that broad grant. Across the full simulation, **exces
 **My role · Mohammed Aleem Hasan**  
 I completed five guided labs covering rule order, VPN access, logging, device isolation and policy cleanup. I used the simulator to check which rule handled a connection and whether a proposed change preserved business access. AI generated the simulator, scenario, reference policies, tests and documentation. The figures below come from automated comparisons of the two published configurations.
 
-[![Meridian NGFW console showing the five guided firewall exercises](assets/Practice-Labs.png)](docs/Console.md)
+### Lab results · 5/5 passed
 
-[View the policy table](assets/Firewall-Policy.png) · [Preview a rule change](assets/Policy-Editor.png) · [Open the console guide](docs/Console.md)
+[![Mohammed Aleem Hasan’s simulator session showing all five labs passed, 103 active policies and 420 of 420 flow checks passed for Policy cleanup](assets/Labs-Completed.png)](assets/Labs-Completed.png)
+
+*My completed session shows 103 active policies. In Lab 5 (Policy cleanup), all 420 flow checks passed. The revised policy blocks AMD-Office access to Payroll while keeping ERP available over HTTPS.*
+
+[Practice console](assets/Practice-Labs.png) · [View the policy table](assets/Firewall-Policy.png) · [Preview a rule change](assets/Policy-Editor.png) · [Open the console guide](docs/Console.md)
 
 ## Assessment results
 

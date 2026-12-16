@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Meridian • Firewall console</title>
+<title>Meridian NGFW • Firewall console</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f6;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#213244;--green:#087452;--dark:#172832;--line:#d9e1e5;--muted:#596e7a;--pale:#e8f5ef;--red:#b43931}
 [hidden]{display:none!important}button,input,select{font:inherit;line-height:1.35;color:inherit;border:1px solid #c3cfd5;background:#fff;border-radius:5px;padding:7px 11px;max-width:100%}
@@ -279,7 +279,7 @@ function side(){
 function render(){
  if(selected&&!audit.stats[selected])selected='';
  side();$('crumb').textContent='Meridian Works   /   '+pages[view];
- $('title').innerHTML='<div class="titlebar"><div><h1>'+pages[view]+'</h1><p>'+({labs:'Practice on the active policy set. Changes apply immediately across this console.',policy:'Top to bottom · First match wins · Unmatched traffic is denied.',home:'Current configuration · Three sites and two remote access profiles.',lookup:'Trace a new connection against your current policies.',traffic:'Only generated test sessions with logging enabled appear here.',history:'Local configuration changes · Latest 150 entries.',audit:'Current model compared with 102 approved connections.',addresses:'Synthetic objects used for the 2,800 decision tests.',services:'Service objects in this training environment.'})[view]+'</p></div><div class="actions">'+tag(completed()+'/5 labs passed',completed()===5?'ok':'blue')+btn('undo','Undo','undo','',!undo.length)+btn('redo','Redo','redo','',!redo.length)+'</div></div>';
+ $('title').innerHTML='<div class="titlebar"><div><h1>'+pages[view]+'</h1><p>'+({labs:'Practice on the active policy set. Changes apply immediately across this console.',policy:'Top to bottom · First match wins · Unmatched traffic is denied.',home:'Enterprise Firewall Security Assessment & Interactive Simulation Platform',lookup:'Trace a new connection against your current policies.',traffic:'Only generated test sessions with logging enabled appear here.',history:'Local configuration changes · Latest 150 entries.',audit:'Current model compared with 102 approved connections.',addresses:'Synthetic objects used for the 2,800 decision tests.',services:'Service objects in this training environment.'})[view]+'</p></div><div class="actions">'+tag(completed()+'/5 labs passed',completed()===5?'ok':'blue')+btn('undo','Undo','undo','',!undo.length)+btn('redo','Redo','redo','',!redo.length)+'</div></div>';
  $('content').innerHTML=({labs:labPage,policy:policyPage,home:home,lookup:lookup,traffic:logs,history:logs,audit:review,addresses:objects,services:objects})[view]();
  if(view==='policy')drawPolicies();if(view==='labs'){const current=document.querySelector('.steps .current');if(current)current.parentNode.scrollLeft=current.offsetLeft-current.parentNode.offsetLeft-10}
 }

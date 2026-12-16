@@ -1,4 +1,4 @@
-# Five firewall decisions
+# Meridian NGFW · Five firewall decisions
 
 **Lab participant** · Mohammed Aleem Hasan  
 **Exercise** · Five guided scenarios completed in the Meridian browser simulator.

@@ -1,4 +1,4 @@
-# Meridian console • field guide
+# Meridian NGFW · Console guide
 
 Open the downloaded Dashboard.html in Chrome or Edge. The entire simulator runs locally. No sign-in or external service is needed. This is an independent training interface inspired by the [FortiOS policy views](https://docs.fortinet.com/document/fortigate/7.6.0/administration-guide/656084/firewall-policy). It cannot connect to a firewall or generate real network traffic.
 

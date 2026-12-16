@@ -1,4 +1,4 @@
-# Method and control criteria
+# Meridian NGFW · Method and control criteria
 
 ## Case definition
 

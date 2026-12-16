@@ -1,4 +1,4 @@
-# Proposed change record · MW-026
+# Meridian NGFW · Proposed change record · MW-026
 
 **State:** Model tested. Business review, deployment approval and real-device validation are outstanding.
 

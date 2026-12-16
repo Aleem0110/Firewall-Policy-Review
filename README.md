@@ -1,8 +1,10 @@
-# Firewall policy review · Meridian Works
+# Meridian NGFW
+
+**Enterprise Firewall Security Assessment & Interactive Simulation Platform**
 
 **Mohammed Aleem Hasan** · Network security portfolio · Three manufacturing sites · Remote vendor access · Synthetic case study
 
-A guest network can reach payroll even though the policy list contains an explicit deny. The first matching rule explains why. This project traces that failure, narrows vendor access and tests the candidate policy against 102 business requirements.
+At Meridian Works, a fictional manufacturer, a guest network can reach payroll even though the policy list contains an explicit deny. The first matching rule explains why. This project traces that failure, narrows vendor access and tests the candidate policy against 102 business requirements.
 
 [Open the assessment](Firewall-Assessment.pdf) · [Simulator file](Dashboard.html) · [Inspect the register](evidence/register.csv) · [Read the method](docs/Method.md)
 

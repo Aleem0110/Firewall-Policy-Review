@@ -1,4 +1,4 @@
-# Validation record · fixture v1
+# Meridian NGFW · Validation record · fixture v1
 
 The Python evaluator builds coverage sets in rule order. The JavaScript trace independently filters matching rules for a single input and selects the first one. Both read the same simulated rule data. The checks below are bounded model tests.
 

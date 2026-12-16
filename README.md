@@ -2,82 +2,89 @@
 
 **Enterprise Firewall Security Assessment & Interactive Simulation Platform**
 
-**Mohammed Aleem Hasan** · Network security portfolio · Three manufacturing sites · Remote vendor access · Synthetic case study
+[![Policy regression checks](https://github.com/Aleem0110/Meridian-NGFW-Simulator/actions/workflows/verify.yml/badge.svg)](https://github.com/Aleem0110/Meridian-NGFW-Simulator/actions/workflows/verify.yml)
 
-At Meridian Works, a fictional manufacturer, a guest network can reach payroll even though the policy list contains an explicit deny. The first matching rule explains why. This project traces that failure, narrows vendor access and tests the candidate policy against 102 business requirements.
+[Read the assessment (PDF)](Firewall-Assessment.pdf) · [Download the offline simulator](https://github.com/Aleem0110/Meridian-NGFW-Simulator/raw/refs/heads/main/Dashboard.html) · [Review the five lab decisions](docs/Reviewer.md)
 
-[Open the assessment](Firewall-Assessment.pdf) · [Simulator file](Dashboard.html) · [Inspect the register](evidence/register.csv) · [Read the method](docs/Method.md)
+**Why could a guest reach Payroll when the firewall had an explicit deny rule?** At Meridian Works, a fictional manufacturer with three sites, a broader allow rule matched first. Moving the deny higher protected Payroll but left ten other internal destinations reachable.
 
-![Five practice labs in the Meridian console](assets/Practice-Labs.png)
+The revised policy removed that broad grant. Across the full simulation, **excess permits fell from 162 to 0** while **all 102 required connections remained available**.
 
-[Console guide](docs/Console.md) · [Policy table](assets/Firewall-Policy.png) · [Edit and preview](assets/Policy-Editor.png)
+**My role · Mohammed Aleem Hasan**  
+I completed five guided labs covering rule order, VPN access, logging, device isolation and policy cleanup. I used the simulator to check which rule handled a connection and whether a proposed change preserved business access. AI generated the simulator, scenario, reference policies, tests and documentation. The figures below come from automated comparisons of the two published configurations.
 
-| Measure | Baseline | Candidate |
+[![Meridian NGFW console showing the five guided firewall exercises](assets/Practice-Labs.png)](docs/Console.md)
+
+[View the policy table](assets/Firewall-Policy.png) · [Preview a rule change](assets/Policy-Editor.png) · [Open the console guide](docs/Console.md)
+
+## Assessment results
+
+The audit compared each configuration with an independently defined [business access matrix](inputs/intent.csv). Each test represents one source profile, destination and service.
+
+| Control | Original policy | Revised policy |
 |---|---:|---:|
-| Ordered policies | 111 | 103 |
-| Required combinations permitted | 102 / 102 | 102 / 102 |
-| Additional combinations permitted | 162 | 0 |
-| Rules that never win | 4 | 0 |
-| Permit rules without logging | 1 | 0 |
+| Required connections allowed | 102 / 102 | 102 / 102 |
+| Unapproved connections allowed | 162 | 0 |
+| Rules that never matched first | 4 | 0 |
+| Allow rules without logging | 1 | 0 |
+| Total rules | 111 | 103 |
 
-**Scope:** 2,800 modeled connections per version. Zero remaining mismatches applies only to the named objects. The 162 combinations count potential access paths. No live packets or incidents were observed.
+**Scope** · 20 source profiles × 14 destinations × 10 services = 2,800 combinations per configuration. The 162 excess permits represent potential access paths in a synthetic network. The simulator does not connect to a live firewall or capture traffic.
 
-## Reproduce the payroll issue
+[Inspect all 162 exceptions](evidence/exceptions.csv) · [Compare 5,600 decisions](evidence/flow-tests.csv) · [Review the ten findings](evidence/register.csv)
 
-Download **Dashboard.html** using GitHub's download button, then open the saved file in a browser. The file runs offline. The first exercise in **Practice Labs** starts on **UDR-Guest → Payroll → HTTPS**.
+## Trace the Payroll issue
 
-1. Click **Remove P001**. Check that the winning rule changes from P001 to P002 and that Web and GuestDNS still pass.
-2. Select **Undo**, then **Move P002 above P001**. The same payroll deny wins, but ten other internal targets remain exposed.
-3. Select **Remove P001** and open **View in Firewall Policy**. The active list now contains 110 policies. P002 still protects Payroll.
+Download [Dashboard.html](Dashboard.html) using GitHub’s **Download raw file** button and open the saved file in a browser. It runs offline without a server. In **Practice Labs**, open the first exercise and trace **UDR-Guest → Payroll → HTTPS**.
 
-All five exercises share one working configuration. Changes propagate to Firewall Policy, Policy Lookup, the dashboard and Change History. Local saving depends on browser storage. Use **Backup** before moving the file. The original and candidate files remain fixed for independent comparison.
-
-| Step | Baseline | Proposed change |
+| Action | Winning rule | What the result tells you |
 |---|---|---|
-| First match | P001 allows HTTPS to every internal destination | P001 removed |
-| Explicit deny | P002 skipped | P002 wins |
-| Business continuity | Guest web and DNS allowed | Both still allowed |
+| Start with the original policy | P001 · Allow | The broad HTTPS grant takes precedence over the Payroll deny. |
+| Select **Move P002 above P001** | P002 · Deny | Payroll is protected. P001 still allows HTTPS to ten other internal targets. |
+| Select **Undo**, then **Remove P001** | P002 · Deny | All eleven internal HTTPS paths are blocked. Guest web and DNS still work through P117 and P116. |
 
-Moving the payroll deny earlier would leave ten other internal HTTPS targets exposed. Removing the guest exception addresses all eleven while retaining the intended external services.
+Open **View in Firewall Policy** to confirm 110 rules remain after this single change. The full revised configuration has 103 rules after all five exercises. Each edit updates the policy list, lookup results and change history. [Backup and restore instructions](docs/Console.md) cover both JSON downloads and text export.
 
-## Logical architecture
+## Five policy decisions
 
-<img src="assets/architecture.png" alt="Three locations and two VPN roles feed a logical policy boundary with internal and external resources" width="610">
+| Lab | Decision | How to verify it |
+|---|---|---|
+| Guest isolation | Remove P001 and retain the Payroll deny. | Test internal HTTPS, external browsing and DNS separately. |
+| Vendor VPN | Retire P003 and keep P200. This addresses 109 of the 162 excess permits. | Portal HTTPS still works. Files SMB and Payroll HTTPS are denied. |
+| Finance logging | Enable logging on P112 without changing its action. | Confirm Finance can reach Payroll **and** the matching rule has logging enabled. |
+| Device isolation and administration | Restrict camera traffic and administrative access. | Verify recording and time sync still work. Check that only authorized support traffic reaches the bastion over SSH. |
+| Policy cleanup | Remove an expired grant, a broad ERP rule and a duplicate. | Confirm ERP HTTPS matches P195 and DNS still matches P101 after removing P901. |
 
-## What the audit found
+Two checks go beyond an allow/deny comparison. Enabling logging on P112 leaves the access decision unchanged. Removing the duplicate P901 also leaves traffic decisions unchanged. Both require inspecting the rules themselves.
 
-- **Vendor access** accounts for 109 of 162 extra permits. P200 already contains the required portal access. Removing P003 restores the narrower rule.
-- **Finance logging** exposes a gap that decision testing misses. P112 needs the same permit with logging enabled.
-- **Policy hygiene** requires different responses. Keep the protective deny P002. Remove the duplicate P901. Retain P195 and P200 after removing their broader predecessors.
+## Network design
 
-[Review all ten findings](evidence/register.csv) · [Inspect a rule's effective coverage](evidence/baseline-review.csv) · [See the change plan](docs/Changes.md)
+The model combines Udaipur, Ahmedabad and Jaipur with separate staff and vendor VPN profiles. One ordered rule list represents the shared policy boundary.
 
-## Evidence index
+<img src="assets/architecture.png" alt="Three manufacturing sites and two VPN profiles connect through a shared policy boundary to internal and external services" width="650">
 
-| Artifact | Purpose |
+## Evidence and reproducibility
+
+| Review question | Supporting files |
 |---|---|
-| [Business matrix](inputs/intent.csv) | Expected permits specified independently of rule order |
-| [Original policies](inputs/baseline.csv) and [proposed policies](inputs/candidate.csv) | Ordered, vendor-neutral CSV snapshots |
-| [Service catalog](inputs/services.csv) and [target inventory](inputs/destinations.csv) | Scope of the modeled connections |
-| [Exceptions](evidence/exceptions.csv) | All 162 incorrect decisions with winning IDs |
-| [Complete results](evidence/flow-tests.csv) | Expected action, matching rule and log setting per snapshot |
-| [Candidate review](evidence/candidate-review.csv) | Post-change per-rule coverage |
-| [Test procedure](docs/Validation.md) | Positive and negative examples, reproduction and limitations |
-| [Five lab walkthroughs](docs/Reviewer.md) | Policy decisions, test cases and trade-offs |
+| What access was required? | [Business requirements](inputs/intent.csv) · [Destinations](inputs/destinations.csv) · [Services](inputs/services.csv) |
+| Which rules changed? | [Original](inputs/baseline.csv) · [Revised](inputs/candidate.csv) · [Change and rollback plan](docs/Changes.md) |
+| Which rules actually handled traffic? | [Original rule coverage](evidence/baseline-review.csv) · [Revised rule coverage](evidence/candidate-review.csv) |
+| How were the results checked? | [Method and limitations](docs/Method.md) · [Validation record](docs/Validation.md) · [Automated checks](.github/workflows/verify.yml) |
 
-## Rebuild and check
+<details>
+<summary><strong>Rebuild the simulator and run the checks locally</strong></summary>
 
-No installation is needed to explore the bundled evidence. Maintainers can rebuild the model with Python 3.10+ and cross-check the dashboard with Node.js 20+. Both use standard libraries only.
+Use Python 3.10+ and Node.js 20+. Both scripts use standard libraries only. Run these commands from the repository root.
 
 ```sh
 python tools/review.py
 node tools/check-dashboard.cjs
+git diff --exit-code -- Dashboard.html evidence
 ```
 
-The checks pin this case study's expected results. The generated HTML embeds the inputs. The report, diagrams and narrative are editorial snapshots and need a separate update if the fixture changes.
+The Python script rebuilds the dashboard and evidence. The Node.js checks compare 5,600 decisions and exercise all five labs, rule ordering and backup restoration. The final command verifies that regeneration leaves the published dashboard and evidence unchanged.
 
-## Lab work and implementation
+The PDF, diagrams and narrative are separate snapshots. Update them manually if the scenario changes.
 
-Mohammed Aleem Hasan completed five guided firewall review exercises in the simulator. The focus was on which rule wins, which access to remove, and which business services must keep working. [Read the five decisions](docs/Reviewer.md).
-
-AI generated the scenario, software, reference policies, automated checks and supporting documents. The published results come from reproducible runs on the included fixtures. They describe a simulated network, with no connection to a live appliance.
+</details>
